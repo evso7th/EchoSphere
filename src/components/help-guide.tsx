@@ -8,9 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, Download } from "lucide-react";
 import ReactMarkdown from 'react-markdown';
 import { cn } from "@/lib/utils";
 
@@ -83,6 +84,19 @@ interface HelpGuideProps extends ButtonProps {
 }
 
 export function HelpGuide({ buttonVariant = "outline", buttonClassName, showText = true, size, ...props }: HelpGuideProps) {
+    
+    const handleDownload = () => {
+        const blob = new Blob([guideContent], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'EtherMusic_Quick_Guide.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -96,7 +110,7 @@ export function HelpGuide({ buttonVariant = "outline", buttonClassName, showText
                     </span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-[90vw] md:max-w-xl lg:max-w-2xl">
+            <DialogContent className="max-w-[90vw] md:max-w-xl lg:max-w-2xl flex flex-col">
                 <DialogHeader>
                     <DialogTitle>Quick Guide</DialogTitle>
                 </DialogHeader>
@@ -105,6 +119,12 @@ export function HelpGuide({ buttonVariant = "outline", buttonClassName, showText
                         <ReactMarkdown>{guideContent}</ReactMarkdown>
                     </div>
                 </ScrollArea>
+                 <DialogFooter className="pt-4 border-t border-border mt-auto">
+                    <Button onClick={handleDownload} variant="outline">
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Guide
+                    </Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     )
