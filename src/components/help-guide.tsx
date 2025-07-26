@@ -51,8 +51,8 @@ There are two large, glowing pads. They are your main instruments.
 
 Here you control the rhythm and atmosphere.
 
-*   **Beats:** Choose a pre-made drum pattern or select \`Off\` for no drums. The button is highlighted in purple when a beat is active.
-*   **Tempo:** Select a tempo from a list of descriptive names, from slow \`Largo\` to moderate \`Moderato\`.
+*   **Beats:** Choose a pre-made drum pattern or select \`Off\` for no drums. The button is highlighted in purple when a beat is active. The patterns are divided into **Meditative** (sparse, atmospheric) and **Classic** (more traditional rhythms).
+*   **Tempo:** Select a tempo from a list of descriptive names, from slow \`Largo\` to fast \`Allegretto\`.
 *   **Mixer:** This is your command center for sound. Adjust the **Volume**, **Reverb** (space), and **Delay** (echo) for the Melody, Bass, Drums, and Autopilot separately.
 
 ### Autopilot Mode
