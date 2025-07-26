@@ -259,6 +259,10 @@ export default function Home() {
     const [isAutopilotOn, setIsAutopilotOn] = useState(false);
     const [autopilotStyle, setAutopilotStyle] = useState<AutopilotStyle>('Ambient');
 
+    // Sleep Mode state
+    const [isSleepModeActive, setIsSleepModeActive] = useState(false);
+    const sleepTimerIds = useRef<number[]>([]);
+
     // Tone.js refs
     const audioInitialized = useRef(false);
     const melodySynth = useRef<Tone.PolySynth | null>(null);
@@ -636,6 +640,21 @@ export default function Home() {
         }
     };
 
+    const stopAllScheduledEvents = useCallback(async () => {
+        const Tone = await import('tone');
+        // Clear any future scheduled events for sleep mode
+        sleepTimerIds.current.forEach(id => Tone.Transport.clear(id));
+        sleepTimerIds.current = [];
+        setIsSleepModeActive(false);
+
+        // Restore volumes in case they were fading out
+        Object.values(channels.current ?? {}).forEach(channel => {
+            channel.volume.cancelScheduledValues();
+            channel.volume.rampTo(volumes[channel.name as keyof typeof volumes], 0.1);
+        });
+
+    }, [volumes]);
+
     const handleStop = useCallback(async () => {
         const Tone = await import('tone');
         if (!isReady) return;
@@ -652,7 +671,8 @@ export default function Home() {
         latchedBassNotes.current.clear();
         setOrbs([]); // Clear all visual orbs
         setIsPlaying(false);
-    }, [isReady]);
+        await stopAllScheduledEvents();
+    }, [isReady, stopAllScheduledEvents]);
 
     const handleRecord = () => {
         if (!recorder.current) return;
@@ -689,6 +709,46 @@ export default function Home() {
      const handleAutopilotToggle = () => {
         setIsAutopilotOn(prev => !prev);
     };
+
+     const handleStartSleepMode = async () => {
+        const Tone = await import('tone');
+        if (!isReady || !isPlaying) {
+            toast({ title: "Start Playback First", description: "Please start the music before activating sleep mode.", variant: 'destructive' });
+            return;
+        }
+
+        await stopAllScheduledEvents(); // Cancel any previous sleep timers
+        setIsSleepModeActive(true);
+        toast({ title: "Sleep Mode Activated", description: "Sound will fade out over 30 minutes." });
+
+        // Schedule events
+        const tenMinutes = Tone.now() + 600; // 10 minutes
+        const fadeoutTime = Tone.now() + 1790; // 29 minutes 50 seconds
+        const stopTime = Tone.now() + 1800; // 30 minutes
+
+        const id1 = Tone.Transport.scheduleOnce((time) => {
+            Tone.Draw.schedule(() => {
+                setActivePattern(beatPatterns.find(p => p.name === 'Off')!);
+                setAutopilotStyle('Drone');
+            }, time);
+        }, tenMinutes);
+
+        const id2 = Tone.Transport.scheduleOnce((time) => {
+            // Fade out all channels over 10 seconds
+            Object.values(channels.current ?? {}).forEach(channel => {
+                channel.volume.rampTo(-Infinity, 10, time);
+            });
+        }, fadeoutTime);
+
+        const id3 = Tone.Transport.scheduleOnce((time) => {
+            Tone.Draw.schedule(() => {
+                 handleStop();
+            }, time);
+        }, stopTime);
+        
+        sleepTimerIds.current = [id1, id2, id3];
+    };
+
 
     useEffect(() => {
         if (!bassLFO.current || !bassGain.current) return;
@@ -1050,6 +1110,8 @@ export default function Home() {
                             isMobile={isMobile}
                             onSavePreset={handleSavePreset}
                             onLoadPreset={handleLoadPreset}
+                            onStartSleepMode={handleStartSleepMode}
+                            isSleepModeActive={isSleepModeActive}
                         />
                     </div>
                 </main>

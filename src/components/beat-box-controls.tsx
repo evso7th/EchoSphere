@@ -18,7 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { MixerControls } from '@/components/mixer-controls';
-import { SlidersHorizontal, Drum, Zap, Bot, Wand2, Power, Save, Trash2, UploadCloud } from 'lucide-react';
+import { SlidersHorizontal, Drum, Zap, Bot, Wand2, Power, Save, Trash2, UploadCloud, Moon } from 'lucide-react';
 import { useState, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { HelpGuide } from "./help-guide";
@@ -65,6 +65,8 @@ interface BeatBoxControlsProps {
     isMobile: boolean;
     onSavePreset: (name: string) => void;
     onLoadPreset: (preset: Preset) => void;
+    onStartSleepMode: () => void;
+    isSleepModeActive: boolean;
 }
 
 export function BeatBoxControls({
@@ -86,6 +88,8 @@ export function BeatBoxControls({
     isMobile,
     onSavePreset,
     onLoadPreset,
+    onStartSleepMode,
+    isSleepModeActive
 }: BeatBoxControlsProps) {
     const [isBeatsOpen, setIsBeatsOpen] = useState(false);
     const [isTempoOpen, setIsTempoOpen] = useState(false);
@@ -293,6 +297,32 @@ export function BeatBoxControls({
                          />
                     </DialogContent>
                 </Dialog>
+                
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button 
+                            variant={isSleepModeActive ? "default" : "outline"} 
+                            className="flex-1"
+                             size={isMobile ? 'sm' : 'default'}
+                             aria-label="Sleep Mode"
+                        >
+                            <Moon className={cn("w-4 h-4 md:mr-2", isSleepModeActive && "animate-pulse")} />
+                            <span className="hidden sm:inline">Sleep</span>
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Activate Sleep Mode?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will start a 30-minute sound session that gradually fades to silence. The beats will stop after 10 minutes, and the autopilot will switch to a drone. Are you ready to relax?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={onStartSleepMode}>Start 30-Min Session</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
 
                 <Dialog open={isPresetsOpen} onOpenChange={setIsPresetsOpen}>
                     <DialogTrigger asChild>
