@@ -13,6 +13,7 @@ import { PlaybackControls } from '@/components/playback-controls';
 import { ArrowRight } from 'lucide-react';
 import { HelpGuide } from '@/components/help-guide';
 import { generateAutopilotPattern } from '@/lib/music-engine';
+import { type Preset, savePreset, getPresets, deletePreset } from '@/lib/presets-manager';
 
 
 const airPattern = {
@@ -889,6 +890,45 @@ export default function Home() {
         }
     };
     
+    const handleSavePreset = (name: string) => {
+        const preset: Preset = {
+            name,
+            settings: {
+                activeTempo,
+                volumes,
+                effects,
+                activePatternName: activePattern.name,
+                melodyInstrument,
+                musicKey,
+                musicScale,
+                isBassPulsating,
+                isBassLatchOn,
+                isAutopilotOn,
+                autopilotStyle,
+            }
+        };
+        savePreset(preset);
+        toast({ title: "Preset Saved", description: `"${name}" has been saved.` });
+    };
+
+    const handleLoadPreset = (preset: Preset) => {
+        const { settings } = preset;
+        setActiveTempo(settings.activeTempo);
+        setVolumes(settings.volumes);
+        setEffects(settings.effects);
+        const newPattern = beatPatterns.find(p => p.name === settings.activePatternName) || beatPatterns.find(p => p.name === 'Off')!;
+        setActivePattern(newPattern);
+        setMelodyInstrument(settings.melodyInstrument);
+        setMusicKey(settings.musicKey);
+        setMusicScale(settings.musicScale);
+        setIsBassPulsating(settings.isBassPulsating);
+        setIsBassLatchOn(settings.isBassLatchOn);
+        setIsAutopilotOn(settings.isAutopilotOn);
+        setAutopilotStyle(settings.autopilotStyle);
+        toast({ title: "Preset Loaded", description: `"${preset.name}" settings have been applied.` });
+    };
+
+
     const bassOrbs = orbs.filter(orb => orb.type === 'bass' || orb.type === 'latch');
     const melodyOrbs = orbs.filter(orb => orb.type === 'melody');
 
@@ -1008,6 +1048,8 @@ export default function Home() {
                             activeAutopilotStyle={autopilotStyle}
                             onAutopilotStyleChange={setAutopilotStyle}
                             isMobile={isMobile}
+                            onSavePreset={handleSavePreset}
+                            onLoadPreset={handleLoadPreset}
                         />
                     </div>
                 </main>

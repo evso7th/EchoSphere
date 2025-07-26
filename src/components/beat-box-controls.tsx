@@ -18,13 +18,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { MixerControls } from '@/components/mixer-controls';
-import { SlidersHorizontal, Drum, Zap, Bot, Wand2, Power } from 'lucide-react';
-import { useState, useMemo } from "react";
+import { SlidersHorizontal, Drum, Zap, Bot, Wand2, Power, Save, Trash2, UploadCloud } from 'lucide-react';
+import { useState, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { HelpGuide } from "./help-guide";
 import type { AutopilotStyle } from '@/app/page';
 import { Separator } from "./ui/separator";
 import { Switch } from "./ui/switch";
+import { type Preset, getPresets, deletePreset } from '@/lib/presets-manager';
+import { Input } from "./ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 
 type BeatPattern = {
@@ -60,6 +63,8 @@ interface BeatBoxControlsProps {
     activeAutopilotStyle: AutopilotStyle;
     onAutopilotStyleChange: (style: AutopilotStyle) => void;
     isMobile: boolean;
+    onSavePreset: (name: string) => void;
+    onLoadPreset: (preset: Preset) => void;
 }
 
 export function BeatBoxControls({
@@ -79,11 +84,43 @@ export function BeatBoxControls({
     activeAutopilotStyle,
     onAutopilotStyleChange,
     isMobile,
+    onSavePreset,
+    onLoadPreset,
 }: BeatBoxControlsProps) {
     const [isBeatsOpen, setIsBeatsOpen] = useState(false);
     const [isTempoOpen, setIsTempoOpen] = useState(false);
     const [isStyleOpen, setIsStyleOpen] = useState(false);
+    const [isPresetsOpen, setIsPresetsOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<'Meditative' | 'Classic'>('Meditative');
+    const [presetName, setPresetName] = useState("");
+    const [savedPresets, setSavedPresets] = useState<Preset[]>([]);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        if (isPresetsOpen) {
+            setSavedPresets(getPresets());
+        }
+    }, [isPresetsOpen]);
+
+    const handleSaveClick = () => {
+        if (!presetName.trim()) {
+            toast({
+                title: "Error",
+                description: "Please enter a name for your preset.",
+                variant: "destructive",
+            });
+            return;
+        }
+        onSavePreset(presetName.trim());
+        setPresetName("");
+        setSavedPresets(getPresets()); // Refresh list
+    };
+
+    const handleDeletePreset = (name: string) => {
+        deletePreset(name);
+        setSavedPresets(getPresets()); // Refresh list
+        toast({ title: "Preset Deleted", description: `"${name}" has been deleted.` });
+    };
 
     const handleExit = () => {
         if (typeof window !== "undefined") {
@@ -254,6 +291,62 @@ export function BeatBoxControls({
                             effects={effects}
                             onEffectChange={onEffectChange}
                          />
+                    </DialogContent>
+                </Dialog>
+
+                <Dialog open={isPresetsOpen} onOpenChange={setIsPresetsOpen}>
+                    <DialogTrigger asChild>
+                        <Button variant="outline" className="flex-1" size={isMobile ? 'sm' : 'default'}>
+                            <Save className="w-4 h-4 md:mr-2" />
+                            <span className="hidden sm:inline">Presets</span>
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Manage Presets</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="preset-name">New Preset Name</Label>
+                                <div className="flex gap-2">
+                                    <Input 
+                                        id="preset-name" 
+                                        value={presetName}
+                                        onChange={(e) => setPresetName(e.target.value)}
+                                        placeholder="e.g., Chill Vibes"
+                                    />
+                                    <Button onClick={handleSaveClick} aria-label="Save Preset">
+                                        <Save className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                            <Separator />
+                            <div className="space-y-2">
+                                <Label>Saved Presets</Label>
+                                {savedPresets.length > 0 ? (
+                                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                                        {savedPresets.map(p => (
+                                            <div key={p.name} className="flex items-center justify-between gap-2 p-2 border rounded-md">
+                                                <span className="font-medium">{p.name}</span>
+                                                <div className="flex gap-1">
+                                                     <Button size="icon" variant="outline" onClick={() => {
+                                                        onLoadPreset(p);
+                                                        setIsPresetsOpen(false);
+                                                     }} aria-label={`Load ${p.name}`}>
+                                                        <UploadCloud className="w-4 h-4" />
+                                                    </Button>
+                                                     <Button size="icon" variant="destructive" onClick={() => handleDeletePreset(p.name)} aria-label={`Delete ${p.name}`}>
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground text-center py-4">No presets saved yet.</p>
+                                )}
+                            </div>
+                        </div>
                     </DialogContent>
                 </Dialog>
 
