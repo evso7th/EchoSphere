@@ -51,21 +51,22 @@ There are two large, glowing pads. They are your main instruments.
 
 Here you control the rhythm and atmosphere.
 
-*   **Beats:** Choose a pre-made drum pattern or select \`Off\` for no drums.
+*   **Beats:** Choose a pre-made drum pattern or select \`Off\` for no drums. The button is highlighted in purple when a beat is active.
 *   **Tempo:** Select a tempo from a list of descriptive names, from slow \`Largo\` to moderate \`Moderato\`.
-*   **Mixer:** This is your command center for sound. Adjust the **Volume**, **Reverb** (space), and **Delay** (echo) for the Melody, Bass, and Drums separately.
+*   **Mixer:** This is your command center for sound. Adjust the **Volume**, **Reverb** (space), and **Delay** (echo) for the Melody, Bass, Drums, and Autopilot separately.
 
 ### Autopilot Mode
 
 Don't want to play yourself? Turn on the **Autopilot**!
-*   **Autopilot (\`Bot\` Icon):** Turns on the automatic music generator. The app will start creating its own bass and melody lines based on your settings. You can still play along on the melody pad!
+*   **Autopilot (\`Bot\` Icon):** Turns on the automatic music generator. The app will start creating its own bass and melody lines based on your settings. The button is highlighted in purple when active. You can still play along on the melody pad!
 *   **Style (\`Wand\` Icon):** When Autopilot is on, this button becomes active. Choose a style to change how the Autopilot generates music:
-    *   **Ambient:** Slow, evolving soundscapes.
-    *   **House:** Gentle, rhythmic patterns.
-    *   **Wind:** Light, airy, and spacious melodies.
-    *   **Sequence:** Hypnotic, repeating arpeggios.
-    *   **Chimes:** The sound of tinkling glass or metal chimes.
+    *   **Ambient:** Slow, evolving, atmospheric soundscapes.
+    *   **House:** Gentle, hypnotic, rhythmic patterns.
+    *   **Wind:** Light, airy, and spacious melodies, like chimes in the breeze.
+    *   **Sequence:** Classic, repeating arpeggios for a hypnotic feel.
+    *   **Chimes:** The delicate, tinkling sound of glass or metal chimes.
     *   **Drone:** A deep, continuous, and immersive background tone.
+    *   **Primes:** An experimental style where melodies are generated based on prime numbers, creating unpredictable and unique patterns.
 
 ## Top Right Controls
 
